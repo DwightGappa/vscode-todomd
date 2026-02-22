@@ -1,0 +1,51 @@
+{
+    "New Task": {
+        "prefix": [
+            "todo",
+            "task"
+        ],
+        "body": [
+            "- [ ] $0"
+        ],
+        "description": "Create a new task"
+    },
+    "New Task with Priority": {
+        "prefix": "todo:p",
+        "body": [
+            "- [ ] (A) $0"
+        ],
+        "description": "Create a new task with (A) priority"
+    },
+    "New Task with Due Date (Today)": {
+        "prefix": "todo:d",
+        "body": [
+            "- [ ] $1 due:$CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE$0"
+        ],
+        "description": "Create a new task with today's due date"
+    },
+    "Due Date (Today)": {
+        "prefix": "due",
+        "body": "due:$CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+        "description": "Insert today's due date"
+    },
+    "Completed (Today)": {
+        "prefix": "completed",
+        "body": "completed:$CURRENT_YEAR-$CURRENT_MONTH-$CURRENT_DATE",
+        "description": "Insert today's completion date"
+    },
+    "Hashtag": {
+        "prefix": "tag",
+        "body": "#$0",
+        "description": "Insert a hashtag"
+    },
+    "Project": {
+        "prefix": "proj",
+        "body": "+$0",
+        "description": "Insert a project"
+    },
+    "Context": {
+        "prefix": "ctx",
+        "body": "@$0",
+        "description": "Insert a context"
+    }
+}

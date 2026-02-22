@@ -1,0 +1,489 @@
+{
+  "name": "vscode-todomd",
+  "displayName": "todo.md",
+  "publisher": "onigi",
+  "icon": "icon.png",
+  "description": "Simple management for todo.md",
+  "version": "0.0.3",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "todo",
+    "task",
+    "productivity"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oni0002/vscode-todomd"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "snippets": [
+      {
+        "language": "markdown",
+        "path": "./snippets/todo.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "todomd.toggle",
+        "title": "Toggle Task",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.sort.none",
+        "title": "Clear View Sort",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.sort.priority",
+        "title": "Sort View by Priority",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.sort.dueDate",
+        "title": "Sort View by Due Date",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.filter.tag",
+        "title": "Filter View by Tag",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.view.filter.clear",
+        "title": "Clear View Filter",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.setPriority",
+        "title": "Set Priority",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.setDue",
+        "title": "Set Due Date",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.setContext",
+        "title": "Set Context",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.setProject",
+        "title": "Set Project",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.setTag",
+        "title": "Set Tag",
+        "category": "Todo.md"
+      },
+      {
+        "command": "todomd.renameTag",
+        "title": "Rename Tag",
+        "category": "Todo.md",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "todomd.view.tags.expandAll",
+        "title": "Expand All Tags",
+        "category": "Todo.md",
+        "icon": "$(expand-all)"
+      },
+      {
+        "command": "todomd.renameProject",
+        "title": "Rename Project",
+        "category": "Todo.md",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "todomd.view.projects.expandAll",
+        "title": "Expand All Projects",
+        "category": "Todo.md",
+        "icon": "$(expand-all)"
+      },
+      {
+        "command": "todomd.renameContext",
+        "title": "Rename Context",
+        "category": "Todo.md",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "todomd.view.contexts.expandAll",
+        "title": "Expand All Contexts",
+        "category": "Todo.md",
+        "icon": "$(expand-all)"
+      },
+      {
+        "command": "todomd.view.toggleFlat",
+        "title": "Toggle Flat/Tree View",
+        "category": "Todo.md",
+        "icon": "$(list-flat)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "todomd.menu.sort",
+        "label": "Sort",
+        "icon": "$(sort-precedence)"
+      },
+      {
+        "id": "todomd.menu.filter",
+        "label": "Filter",
+        "icon": "$(filter)"
+      }
+    ],
+    "menus": {
+      "todomd.menu.sort": [
+        {
+          "command": "todomd.view.sort.priority",
+          "group": "1_sort"
+        },
+        {
+          "command": "todomd.view.sort.dueDate",
+          "group": "1_sort"
+        },
+        {
+          "command": "todomd.view.sort.none",
+          "group": "2_default"
+        }
+      ],
+      "todomd.menu.filter": [
+        {
+          "command": "todomd.view.filter.tag",
+          "group": "1_filter"
+        },
+        {
+          "command": "todomd.view.filter.clear",
+          "group": "2_clear"
+        }
+      ],
+      "view/title": [
+        {
+          "submenu": "todomd.menu.filter",
+          "group": "navigation",
+          "when": "view == todomd.treeView",
+          "icon": "$(filter)"
+        },
+        {
+          "submenu": "todomd.menu.sort",
+          "group": "navigation",
+          "when": "view == todomd.treeView",
+          "icon": "$(sort-precedence)"
+        },
+        {
+          "command": "todomd.view.toggleFlat",
+          "group": "navigation",
+          "when": "view == todomd.treeView",
+          "icon": "$(list-flat)"
+        },
+        {
+          "command": "todomd.view.tags.expandAll",
+          "when": "view == todomd.tagsView",
+          "group": "navigation",
+          "icon": "$(expand-all)"
+        },
+        {
+          "command": "todomd.view.projects.expandAll",
+          "when": "view == todomd.projectsView",
+          "group": "navigation",
+          "icon": "$(expand-all)"
+        },
+        {
+          "command": "todomd.view.contexts.expandAll",
+          "when": "view == todomd.contextsView",
+          "group": "navigation",
+          "icon": "$(expand-all)"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "todomd.renameTag",
+          "when": "view == todomd.tagsView && viewItem == tag",
+          "group": "inline"
+        },
+        {
+          "command": "todomd.renameTag",
+          "when": "view == todomd.tagsView && viewItem == tag",
+          "group": "1_actions"
+        },
+        {
+          "command": "todomd.renameProject",
+          "when": "view == todomd.projectsView && viewItem == project",
+          "group": "inline"
+        },
+        {
+          "command": "todomd.renameProject",
+          "when": "view == todomd.projectsView && viewItem == project",
+          "group": "1_actions"
+        },
+        {
+          "command": "todomd.renameContext",
+          "when": "view == todomd.contextsView && viewItem == context",
+          "group": "inline"
+        },
+        {
+          "command": "todomd.renameContext",
+          "when": "view == todomd.contextsView && viewItem == context",
+          "group": "1_actions"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "todomd.toggle",
+          "group": "1_todo_main",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setPriority",
+          "group": "1_todo_main",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setDue",
+          "group": "1_todo_main",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setContext",
+          "group": "2_todo_meta",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setProject",
+          "group": "2_todo_meta",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        },
+        {
+          "command": "todomd.setTag",
+          "group": "2_todo_meta",
+          "when": "editorLangId == markdown && todomd.isTaskLine"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "todomd-view",
+          "title": "Todo.md",
+          "icon": "sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "todomd-view": [
+        {
+          "id": "todomd.treeView",
+          "name": "Tasks",
+          "icon": "$(list-unordered)"
+        },
+        {
+          "id": "todomd.tagsView",
+          "name": "Tags",
+          "icon": "$(tag)",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "todomd.projectsView",
+          "name": "Projects",
+          "icon": "$(repo)",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "todomd.contextsView",
+          "name": "Contexts",
+          "icon": "$(mention)",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "todo.md",
+      "properties": {
+        "todomd.priority": {
+          "type": "string",
+          "default": "#888888",
+          "description": "Color for tasks with no priority"
+        },
+        "todomd.todoFile": {
+          "type": "string",
+          "default": "todo.md",
+          "description": "Target todo file name."
+        },
+        "todomd.metadataKeys": {
+          "type": "array",
+          "default": [
+            "due",
+            "completed",
+            "started",
+            "tag"
+          ],
+          "description": "Allowed keys for key:value metadata."
+        },
+        "todomd.dateDisplayFormat": {
+          "type": "string",
+          "enum": [
+            "relative",
+            "iso"
+          ],
+          "default": "relative",
+          "description": "Format for displaying due dates."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[markdown]": {
+        "editor.quickSuggestions": {
+          "comments": "on",
+          "strings": "on",
+          "other": "on"
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "todomd.project",
+        "description": "Color for +projects",
+        "defaults": {
+          "dark": "terminal.ansiYellow",
+          "light": "terminal.ansiYellow",
+          "highContrast": "terminal.ansiYellow"
+        }
+      },
+      {
+        "id": "todomd.context",
+        "description": "Color for @contexts",
+        "defaults": {
+          "dark": "terminal.ansiCyan",
+          "light": "terminal.ansiCyan",
+          "highContrast": "terminal.ansiCyan"
+        }
+      },
+      {
+        "id": "todomd.tag",
+        "description": "Color for #tags",
+        "defaults": {
+          "dark": "terminal.ansiMagenta",
+          "light": "terminal.ansiMagenta",
+          "highContrast": "terminal.ansiMagenta"
+        }
+      },
+      {
+        "id": "todomd.metadata",
+        "description": "Color for key:value pairs",
+        "defaults": {
+          "dark": "terminal.ansiBlue",
+          "light": "terminal.ansiBlue",
+          "highContrast": "terminal.ansiBlue"
+        }
+      },
+      {
+        "id": "todomd.priorityA",
+        "description": "Color for (A) priority",
+        "defaults": {
+          "dark": "#ff5555",
+          "light": "#d00000",
+          "highContrast": "#ff5555"
+        }
+      },
+      {
+        "id": "todomd.priorityB",
+        "description": "Color for (B) priority",
+        "defaults": {
+          "dark": "#ffb86c",
+          "light": "#ff8800",
+          "highContrast": "#ffb86c"
+        }
+      },
+      {
+        "id": "todomd.priorityC",
+        "description": "Color for (C) priority",
+        "defaults": {
+          "dark": "#f1fa8c",
+          "light": "#aaaa00",
+          "highContrast": "#f1fa8c"
+        }
+      },
+      {
+        "id": "todomd.priority",
+        "description": "Color for other priorities (D-Z)",
+        "defaults": {
+          "dark": "#c6fc86",
+          "light": "#6b8e23",
+          "highContrast": "#c6fc86"
+        }
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "todomd.toggle",
+        "key": "alt+x",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "todomd.setPriority",
+        "key": "alt+p",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "todomd.setDue",
+        "key": "alt+d",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "todomd.setContext",
+        "key": "alt+c",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "todomd.setProject",
+        "key": "alt+j",
+        "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "todomd.setTag",
+        "key": "alt+t",
+        "when": "editorTextFocus && editorLangId == markdown"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.27.2",
+    "eslint": "^9.39.2",
+    "mocha": "^11.7.5",
+    "npm-run-all": "^4.1.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.54.0"
+  }
+}

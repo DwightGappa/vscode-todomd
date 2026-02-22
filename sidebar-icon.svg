@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 52 192 152" width="24" height="24">
+  <g stroke-linecap="square" stroke-linejoin="miter" fill="none" stroke="currentColor" stroke-width="16">
+    <!-- Left Bracket [ -->
+    <path d="M 68 64 L 44 64 L 44 192 L 68 192" />
+    
+    <!-- Right Bracket ] -->
+    <path d="M 188 64 L 212 64 L 212 192 L 188 192" />
+    
+    <!-- Cross x -->
+    <path d="M 98 98 L 158 158 M 158 98 L 98 158" />
+  </g>
+</svg>
