@@ -8,6 +8,7 @@ export interface ConfigStore {
     showDates: boolean;
     dateDisplayFormat: string;
     metadataKeys: string[];
+    todoTxtCompatibility: boolean;
     readonly onDidChangeConfig: vscode.Event<void>;
 }
 
@@ -19,6 +20,7 @@ export class Config implements ConfigStore {
     public showDates: boolean = true;
     public dateDisplayFormat: string = 'relative';
     public metadataKeys: string[] = [];
+    public todoTxtCompatibility: boolean = false;
 
     private _onDidChangeConfig: vscode.EventEmitter<void> = new vscode.EventEmitter<void>();
     public readonly onDidChangeConfig: vscode.Event<void> = this._onDidChangeConfig.event;
@@ -44,5 +46,6 @@ export class Config implements ConfigStore {
         this.showDates = config.get<boolean>('showDates', true);
         this.dateDisplayFormat = config.get<string>('dateDisplayFormat', 'relative');
         this.metadataKeys = config.get<string[]>('metadataKeys', []);
+        this.todoTxtCompatibility = config.get<boolean>('todoTxtCompatibility', false);
     }
 }

@@ -155,6 +155,11 @@ export class TodoService {
     }
 
     private getToggledText(lineText: string, toCompleted: boolean): string {
+        // Check if Todo.txt compatibility is enabled
+        if (this._config.todoTxtCompatibility) {
+            return this.getToggledTextTodoTxt(lineText, toCompleted);
+        }
+
         const m = lineText.match(/^(\s*-\s*\[)([\sxX])(\].*)$/);
         if (!m) return lineText;
 
@@ -174,6 +179,27 @@ export class TodoService {
             // Remove completed:YYYY-MM-DD
             n = n.replace(/\s*completed:\d{4}-\d{2}-\d{2}/g, '');
             return n;
+        }
+    }
+
+    private getToggledTextTodoTxt(lineText: string, toCompleted: boolean): string {
+        const trimmed = lineText.trim();
+        const leadingSpace = lineText.match(/^(\s*)/)?.[1] || '';
+
+        if (toCompleted) {
+            if (trimmed.startsWith('x ')) {
+                return lineText; // Already completed
+            }
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            return leadingSpace + `x ${todayStr} ` + trimmed;
+        } else {
+            if (!trimmed.startsWith('x ')) {
+                return lineText; // Already not completed
+            }
+            // Remove 'x YYYY-MM-DD ' from the beginning
+            const withoutX = trimmed.replace(/^x\s+\d{4}-\d{2}-\d{2}\s+/, '');
+            return leadingSpace + withoutX;
         }
     }
 

@@ -8,7 +8,8 @@ suite('TaskParser Test Suite', () => {
         todoFile: 'TODO.md',
         autoCloseParent: true,
         autoCloseChildren: true,
-        metadataKeys: []
+        metadataKeys: [],
+        todoTxtCompatibility: false
     } as unknown as ConfigStore;
 
     const parser = new TodoParser(mockConfig);
@@ -48,6 +49,28 @@ suite('TaskParser Test Suite', () => {
         assert.deepStrictEqual(t.contexts, ['Context']);
         assert.deepStrictEqual(t.tags, ['tag']);
         assert.strictEqual(t.due, '2024-01-01');
+    });
+
+    test('Parse Todo.txt format', () => {
+        const mockConfigTodoTxt = {
+            todoFile: 'TODO.md',
+            autoCloseParent: true,
+            autoCloseChildren: true,
+            metadataKeys: [],
+            todoTxtCompatibility: true
+        } as unknown as ConfigStore;
+
+        const parserTodoTxt = new TodoParser(mockConfigTodoTxt);
+        const input = 'x (A) 2011-03-03 2011-03-02 Call Mom @phone +Family';
+        const tasks = parserTodoTxt.parse(input, 4);
+        assert.strictEqual(tasks.length, 1);
+        const t = tasks[0];
+        assert.strictEqual(t.label, 'Call Mom');
+        assert.strictEqual(t.isCompleted, true);
+        assert.strictEqual(t.priority, 'A');
+        assert.deepStrictEqual(t.contexts, ['phone']);
+        assert.deepStrictEqual(t.projects, ['Family']);
+        assert.strictEqual(t.completedAt, '2011-03-03');
     });
 
 });

@@ -35,18 +35,34 @@ Here is an example demonstrating parallel tasks, nested sub-tasks, notes (e.g. U
   - [ ] Check required instance types with team @slack
 ```
 
-## Keybindings
+## Todo.txt Compatibility
 
-When your cursor is on a task line in markdown files, you can use the following shortcuts:
+The extension supports Todo.txt format compatibility. When enabled via the `todomd.todoTxtCompatibility` setting, all lines in the todo file are treated as tasks, following the [Todo.txt format specification](https://github.com/todotxt/todo.txt).
 
-| Command | Shortcut | Description |
-|---|---|---|
-| Toggle Task | `Alt+X` | Toggles the completion status (`[ ]` <-> `[x]`) |
-| Set Priority | `Alt+P` | Cycles through priorities (A -> B -> C -> None) |
-| Set Due Date | `Alt+D` | Prompts to append a `due:YYYY-MM-DD` metadata tag |
-| Set Project | `Alt+J` | Prompts to append a `+project` tag |
-| Set Context | `Alt+C` | Prompts to append an `@context` tag |
-| Set Tag | `Alt+T` | Prompts to append a `#tag` |
+### Todo.txt Format
+
+```
+x 2011-03-03 Call Mom @phone +Family
+(A) 2011-03-02 Review Tim's pull request +code @github
+```
+
+- **Completion**: Prefix with `x` and optional completion date
+- **Priority**: `(A)`, `(B)`, `(C)`, etc. at the beginning
+- **Dates**: Creation date after priority, completion date after `x`
+- **Contexts**: `@context` 
+- **Projects**: `+project`
+
+### Configuration
+
+Add the following to your VS Code settings to enable Todo.txt compatibility:
+
+```json
+{
+  "todomd.todoTxtCompatibility": true
+}
+```
+
+When enabled, the extension will parse all non-empty lines as tasks and support toggling with `x` prefixes.
 
 ## Extension Settings
 

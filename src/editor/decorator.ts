@@ -120,11 +120,11 @@ export class Decorator implements vscode.Disposable {
      * @param editor The editor to update.
      */
     public update(editor: vscode.TextEditor) {
-        if (!editor || editor.document.languageId !== 'markdown') return;
+        if (!editor || editor.document.languageId !== 'markdown') { return; }
 
         const normalizedFileName = editor.document.fileName.replace(/\\/g, '/');
         const normalizedConfigPath = this.config.todoFile.replace(/\\/g, '/');
-        if (!normalizedFileName.endsWith('/' + normalizedConfigPath) && normalizedFileName !== normalizedConfigPath) return;
+        if (!normalizedFileName.endsWith('/' + normalizedConfigPath) && normalizedFileName !== normalizedConfigPath) { return; }
 
         const text = editor.document.getText();
         // Helper to collect decorations
@@ -135,7 +135,7 @@ export class Decorator implements vscode.Disposable {
             while ((match = regex.exec(text))) {
                 if (callback) {
                     const range = callback(match);
-                    if (range) ranges.push({ range });
+                    if (range) { ranges.push({ range }); }
                 } else {
                     const startPos = editor.document.positionAt(match.index);
                     const endPos = editor.document.positionAt(match.index + match[0].length);
@@ -191,16 +191,41 @@ export class Decorator implements vscode.Disposable {
 
             // Task check
             const taskMatch = line.text.match(TASK_LINE_PATTERN);
+            let isTodoTxtTask = false;
+            let contentStart = 0;
+
             if (taskMatch) {
+                contentStart = taskMatch[0].length;
+            } else if (this.config.todoTxtCompatibility && line.text.trim().length > 0) {
+                // Todo.txt: any non-empty line is a task
+                isTodoTxtTask = true;
+                contentStart = line.text.match(/^(\s*)/)?.[0].length || 0;
+            }
+
+            if (taskMatch || isTodoTxtTask) {
                 // Completed?
-                if (line.text.includes('[x]') || line.text.includes('[X]')) {
+                let isCompleted = false;
+                if (taskMatch && (line.text.includes('[x]') || line.text.includes('[X]'))) {
+                    isCompleted = true;
+                } else if (isTodoTxtTask && line.text.trim().startsWith('x ')) {
+                    isCompleted = true;
+                }
+
+                if (isCompleted) {
                     completedDecs.push({ range: line.range });
                 }
 
-                // Priority Check: - [ ] (A) ...
-                const contentStart = taskMatch[0].length;
+                // Priority Check
                 const content = line.text.substring(contentStart);
-                const priorityMatch = content.match(/^\s*(\([A-Z]\))/);
+                let priorityMatch: RegExpMatchArray | null = null;
+
+                if (taskMatch) {
+                    // Markdown: - [ ] (A) ...
+                    priorityMatch = content.match(/^\s*(\([A-Z]\))/);
+                } else if (isTodoTxtTask) {
+                    // Todo.txt: x (A) ... or (A) ...
+                    priorityMatch = content.match(/^\s*(\([A-Z]\))/);
+                }
 
                 if (priorityMatch) {
                     const priorityFn = priorityMatch[1]; // "(A)"

@@ -1,4 +1,4 @@
-import * as assert from 'assert';
+import assert from 'assert';
 import { TodoService } from '../core/todo-service';
 import { ConfigStore } from '../core/config';
 
@@ -6,7 +6,7 @@ suite('TodoService Text Modification Test Suite', () => {
     // We test the private text modification methods by casting to any
     // since we want to avoid mocking the entire vscode.TextEditor for unit tests.
 
-    const mockConfig = {} as unknown as ConfigStore;
+    const mockConfig = { todoTxtCompatibility: false } as unknown as ConfigStore;
     const service = new TodoService(mockConfig) as any;
 
     test('getToggledText', () => {
@@ -20,6 +20,20 @@ suite('TodoService Text Modification Test Suite', () => {
 
         // Ignore non-tasks
         assert.strictEqual(service.getToggledText('Not a task', true), 'Not a task');
+    });
+
+    test('getToggledText Todo.txt', () => {
+        const mockConfigTodoTxt = { todoTxtCompatibility: true } as unknown as ConfigStore;
+        const serviceTodoTxt = new TodoService(mockConfigTodoTxt) as any;
+
+        // To completed
+        const result = serviceTodoTxt.getToggledText('Task', true);
+        assert(result.startsWith('x '), 'Should add x and date');
+        assert(result.includes('Task'), 'Should include original text');
+
+        // To incomplete
+        const completed = 'x 2024-01-01 Task';
+        assert.strictEqual(serviceTodoTxt.getToggledText(completed, false), 'Task');
     });
 
     test('updateMetadata (Priority)', () => {

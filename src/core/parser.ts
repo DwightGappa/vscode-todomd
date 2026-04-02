@@ -30,6 +30,7 @@ export interface ParsedMetadata {
     tags: string[];
     due?: string;
     completedAt?: string;
+    isCompleted?: boolean;
     metadata: Record<string, string>;
     cleanText: string;
 }
@@ -67,6 +68,29 @@ export class TodoParser {
             }
             if (inCodeBlock) {
                 return; // Skip lines inside code block
+            }
+
+            // Check if Todo.txt compatibility is enabled
+            if (this._lineParser.isTodoTxtCompatibility()) {
+                // Parse all non-empty lines as tasks
+                const trimmed = line.trim();
+                if (trimmed.length > 0) {
+                    const parsed = this._lineParser.parseLine(line);
+                    const newTask = new TaskItem({
+                        label: parsed.cleanText || line,
+                        isCompleted: parsed.isCompleted || false,
+                        lineIndex: index,
+                        priority: parsed.priority,
+                        projects: parsed.projects,
+                        contexts: parsed.contexts,
+                        tags: parsed.tags,
+                        due: parsed.due,
+                        completedAt: parsed.completedAt,
+                        metadata: parsed.metadata
+                    });
+                    rootTasks.push(newTask);
+                }
+                return;
             }
 
             // Calculate indentation level
@@ -202,6 +226,10 @@ export class TaskParser {
         this._config = config;
     }
 
+    public isTodoTxtCompatibility(): boolean {
+        return this._config.todoTxtCompatibility;
+    }
+
     /**
      * Parses a single line of text to extract metadata.
      * 
@@ -209,6 +237,10 @@ export class TaskParser {
      * @returns An object containing the extracted priority, projects, contexts, tags, due date, completion date, generic metadata, and the cleaned text.
      */
     public parseLine(text: string): ParsedMetadata {
+        if (this._config.todoTxtCompatibility) {
+            return this.parseTodoTxtLine(text);
+        }
+
         const allowedKeys = this._config.metadataKeys;
 
         // Mask markdown
@@ -241,7 +273,9 @@ export class TaskParser {
             regex.lastIndex = 0;
             while ((m = regex.exec(maskedText)) !== null) {
                 callback(m);
-                if (regex.lastIndex === m.index) regex.lastIndex++;
+                if (regex.lastIndex === m.index) {
+                    regex.lastIndex++;
+                }
             }
         };
 
@@ -296,6 +330,96 @@ export class TaskParser {
         const cleanText = TaskParser.generateCleanText(text, rangesToRemove);
 
         return { priority, projects, contexts, tags, due, completedAt, metadata, cleanText };
+    }
+
+    /**
+     * Parses a line in Todo.txt format.
+     * Format: [x] [priority] [completion date] [creation date] description [contexts] [projects]
+     */
+    private parseTodoTxtLine(text: string): ParsedMetadata {
+        const trimmed = text.trim();
+        if (!trimmed) {
+            return {
+                projects: [],
+                contexts: [],
+                tags: [],
+                metadata: {},
+                cleanText: ''
+            };
+        }
+
+        let remaining = trimmed;
+        let isCompleted = false;
+        let priority: string | undefined;
+        let completedAt: string | undefined;
+        let createdAt: string | undefined;
+
+        // Check for completion marker
+        if (remaining.startsWith('x ')) {
+            isCompleted = true;
+            remaining = remaining.substring(2);
+        }
+
+        // Check for priority (A)-(Z)
+        const priorityMatch = remaining.match(/^\(([A-Z])\)\s+/);
+        if (priorityMatch) {
+            priority = priorityMatch[1];
+            remaining = remaining.substring(priorityMatch[0].length);
+        }
+
+        // Check for dates (YYYY-MM-DD)
+        const datePattern = /^\d{4}-\d{2}-\d{2}\s+/;
+        let dateMatch = remaining.match(datePattern);
+        if (dateMatch) {
+            if (isCompleted) {
+                completedAt = dateMatch[0].trim();
+            } else {
+                createdAt = dateMatch[0].trim();
+            }
+            remaining = remaining.substring(dateMatch[0].length);
+
+            // Second date if completed
+            if (isCompleted) {
+                dateMatch = remaining.match(datePattern);
+                if (dateMatch) {
+                    createdAt = dateMatch[0].trim();
+                    remaining = remaining.substring(dateMatch[0].length);
+                }
+            }
+        }
+
+        // Now parse contexts and projects from remaining
+        const projects: string[] = [];
+        const contexts: string[] = [];
+        const tags: string[] = [];
+
+        // Extract projects and contexts
+        const words = remaining.split(/\s+/);
+        const cleanWords: string[] = [];
+
+        for (const word of words) {
+            if (word.startsWith('+')) {
+                projects.push(word.substring(1));
+            } else if (word.startsWith('@')) {
+                contexts.push(word.substring(1));
+            } else {
+                cleanWords.push(word);
+            }
+        }
+
+        const cleanText = cleanWords.join(' ');
+
+        return {
+            priority,
+            projects,
+            contexts,
+            tags,
+            due: undefined, // Todo.txt doesn't have due dates
+            completedAt,
+            isCompleted,
+            metadata: createdAt ? { created: createdAt } : {},
+            cleanText
+        };
     }
 
     /**

@@ -339,6 +339,11 @@
           ],
           "default": "relative",
           "description": "Format for displaying due dates."
+        },
+        "todomd.todoTxtCompatibility": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable Todo.txt format compatibility. When enabled, all lines are treated as tasks regardless of markdown formatting."
         }
       }
     },
